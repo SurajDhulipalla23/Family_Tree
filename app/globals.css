@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f7f3ec;
+  --surface: #fffdf9;
+  --surface-2: #f1ebe1;
+  --ink: #2b2622;
+  --ink-2: #5f564e;
+  --ink-3: #8a8178;
+  --line: #e4dccf;
+  --accent: #3f6b4f;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3ece4;
+  --warm: #b8603e;
+  --warm-soft: #f6e4da;
+  --danger: #b3412f;
+  --edge: #b9ae9f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171513;
+    --surface: #211e1b;
+    --surface-2: #2a2622;
+    --ink: #efe8de;
+    --ink-2: #c3b9ad;
+    --ink-3: #8f857a;
+    --line: #3a342e;
+    --accent: #8cc09c;
+    --accent-ink: #12201a;
+    --accent-soft: #24352a;
+    --warm: #e49a78;
+    --warm-soft: #3b2a22;
+    --danger: #ec8a78;
+    --edge: #5b534a;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-warm: var(--warm);
+  --color-warm-soft: var(--warm-soft);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-accent-ink hover:brightness-110;
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-surface text-ink hover:bg-surface-2;
+}
+@utility btn-danger {
+  @apply btn border border-line bg-surface text-danger hover:bg-surface-2;
+}
+@utility field {
+  @apply w-full rounded-xl border border-line bg-surface px-3 py-2 text-ink placeholder:text-ink-3 focus:border-accent focus:ring-2 focus:ring-accent/25 focus:outline-none;
+}
+@utility label {
+  @apply mb-1 block text-sm font-medium text-ink-2;
+}
+
+/* React Flow and Leaflet theming */
+.react-flow__attribution {
+  background: transparent !important;
+}
+.react-flow__controls-button {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  fill: var(--ink-2) !important;
+  color: var(--ink-2) !important;
+}
+.leaflet-container {
+  /* Matches the map's ocean colour so the area beyond the poles doesn't look broken. */
+  background: #b4d2db;
+  font-family: inherit;
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--surface);
+  color: var(--ink);
+}
+.leaflet-popup-content {
+  margin: 12px 14px;
+}
+.ft-light-tiles {
+  filter: saturate(0.75) brightness(1.02);
+}
+@media (prefers-color-scheme: dark) {
+  .leaflet-container {
+    background: #1d3640;
+  }
+}
+.ft-dark-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.6);
+}
+.ft-marker {
+  background: transparent;
+  border: none;
+}

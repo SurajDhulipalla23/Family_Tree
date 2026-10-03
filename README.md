@@ -6,6 +6,11 @@ A family tree that everyone fills in together. Share one invite link; each relat
 - **People**: every card in a searchable grid.
 - **Map**: a world map pinned with where everyone lives. Nearby pins group together as you zoom out.
 
+And two things on top of the views:
+
+- **How are we related?** Pick any two people to see what they are to each other ("second cousin once removed", "sibling-in-law") and the chain of people linking them. Every card also shows what that person is to you. Cards don't record gender, so the wording is neutral: "aunt/uncle", "niece/nephew".
+- **Birthdays**: the header button lists everyone's next birthday and the age they turn, with a count of the ones in the coming week. Only living people with a day and month on their card are listed.
+
 Built with Next.js 16, Supabase (Postgres, email auth, storage, realtime), React Flow + dagre for the tree, and Leaflet + OpenStreetMap for the map.
 
 ## How access works
@@ -41,6 +46,8 @@ npm run dev:local
 `dev:local` points the app at the local Supabase stack (it ignores `.env.local`). The local database comes seeded with a sample family. Open <http://localhost:3000/join/local-dev> to join it. Sign-in emails, including the 6-digit code, show up in Mailpit at <http://127.0.0.1:54324>.
 
 `npx supabase db reset` wipes the local database and re-seeds it.
+
+`npm test` runs the unit tests for the relationship and birthday logic (needs Node 22.18+).
 
 ## Set up your real Supabase project
 

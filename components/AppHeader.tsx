@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Avatar } from "./Avatar";
+import { BirthdaysDialog, useUpcomingBirthdays } from "./BirthdaysDialog";
 import { useFamily } from "./FamilyProvider";
-import { CardsIcon, GlobeIcon, LinkIcon, TreeIcon, UserIcon } from "./Icons";
+import { CakeIcon, CardsIcon, GlobeIcon, LinkIcon, TreeIcon, UserIcon } from "./Icons";
 import { InviteDialog } from "./InviteDialog";
 
 const TABS = [
@@ -17,7 +18,8 @@ const TABS = [
 export function AppHeader() {
   const { family, me, people } = useFamily();
   const pathname = usePathname();
-  const [inviting, setInviting] = useState(false);
+  const [dialog, setDialog] = useState<"invite" | "birthdays" | null>(null);
+  const thisWeek = useUpcomingBirthdays().filter((b) => b.inDays <= 7).length;
 
   return (
     <header className="relative z-40 h-16 shrink-0 border-b border-line bg-paper">
@@ -49,7 +51,20 @@ export function AppHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <button className="btn-ghost px-3" onClick={() => setInviting(true)}>
+          <button
+            className="btn-ghost relative px-3"
+            onClick={() => setDialog("birthdays")}
+            aria-label={thisWeek > 0 ? `Birthdays, ${thisWeek} in the next 7 days` : "Birthdays"}
+          >
+            <CakeIcon className="h-4 w-4" />
+            <span className="hidden lg:inline">Birthdays</span>
+            {thisWeek > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-warm px-1 text-[10px] font-semibold text-paper">
+                {thisWeek}
+              </span>
+            )}
+          </button>
+          <button className="btn-ghost px-3" onClick={() => setDialog("invite")}>
             <LinkIcon className="h-4 w-4" />
             <span className="hidden md:inline">Invite</span>
           </button>
@@ -69,7 +84,8 @@ export function AppHeader() {
           </Link>
         </div>
       </div>
-      {inviting && <InviteDialog onClose={() => setInviting(false)} />}
+      {dialog === "invite" && <InviteDialog onClose={() => setDialog(null)} />}
+      {dialog === "birthdays" && <BirthdaysDialog onClose={() => setDialog(null)} />}
     </header>
   );
 }

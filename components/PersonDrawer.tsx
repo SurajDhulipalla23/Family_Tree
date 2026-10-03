@@ -1,15 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { countdown, upcomingBirthdays } from "@/lib/birthdays";
 import { canEdit, friendlyError, lifespan } from "@/lib/family";
+import { findKinship } from "@/lib/kinship";
 import type { Person, RelationChoice, Relationship } from "@/lib/types";
+import { useToday } from "@/lib/useToday";
 import { Avatar } from "./Avatar";
 import { useFamily } from "./FamilyProvider";
-import { CloseIcon, GlobeIcon, PinIcon, PlusIcon, TreeIcon } from "./Icons";
+import { CakeIcon, CloseIcon, GlobeIcon, PinIcon, PlusIcon, RelationIcon, TreeIcon } from "./Icons";
+import { RelationDialog } from "./RelationDialog";
 import { AddRelativeDialog, EditPersonDialog } from "./RelativeDialogs";
 
-type Dialog = { kind: "edit" } | { kind: "add"; relation: RelationChoice } | null;
+type Dialog = { kind: "edit" } | { kind: "add"; relation: RelationChoice } | { kind: "relation" } | null;
 
 export function PersonDrawer() {
   const { selectedId, select, graph } = useFamily();
@@ -44,6 +48,11 @@ function DrawerBody({ person }: { person: Person }) {
   const siblings = graph.siblingsOf(person.id);
   const children = graph.childrenOf(person.id);
   const canDelete = isMe || (!claimed && person.created_by === userId);
+
+  // What this person is to the viewer, e.g. "Your first cousin".
+  const toMe = useMemo(() => (me && !isMe ? findKinship(graph, person.id, me.id)?.term : null), [graph, person.id, me, isMe]);
+  const today = useToday();
+  const birthday = today ? upcomingBirthdays([person], today)[0] : undefined;
 
   function findLink(other: string, as: "parent" | "partner" | "child"): Relationship | undefined {
     return relationships.find((r) =>
@@ -141,6 +150,22 @@ function DrawerBody({ person }: { person: Person }) {
               <h2 className="font-serif text-2xl leading-tight">{person.full_name}</h2>
               {person.nickname && <p className="text-ink-2">“{person.nickname}”</p>}
               {span && <p className="mt-0.5 text-sm text-ink-3">{span}</p>}
+              {birthday && birthday.inDays <= 30 && (
+                <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-warm">
+                  <CakeIcon className="h-4 w-4 shrink-0" />
+                  Birthday {countdown(birthday.inDays).toLowerCase()}
+                  {birthday.turns !== null && ` · turns ${birthday.turns}`}
+                </p>
+              )}
+              {toMe && (
+                <button
+                  onClick={() => setDialog({ kind: "relation" })}
+                  className="mt-2 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent hover:brightness-95"
+                  title="See how you're related"
+                >
+                  Your {toMe}
+                </button>
+              )}
             </div>
           </div>
 
@@ -183,6 +208,9 @@ function DrawerBody({ person }: { person: Person }) {
                 <GlobeIcon className="h-4 w-4" /> On map
               </Link>
             )}
+            <button className="btn-ghost" onClick={() => setDialog({ kind: "relation" })}>
+              <RelationIcon className="h-4 w-4" /> {me && !isMe ? "How we're related" : "Related to…"}
+            </button>
           </div>
 
           <div className="mt-7 space-y-4 border-t border-line pt-5">
@@ -232,6 +260,9 @@ function DrawerBody({ person }: { person: Person }) {
 
       {dialog?.kind === "edit" && <EditPersonDialog person={person} onClose={() => setDialog(null)} />}
       {dialog?.kind === "add" && <AddRelativeDialog target={person} relation={dialog.relation} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "relation" && (
+        <RelationDialog initialA={person.id} initialB={me && !isMe ? me.id : null} onClose={() => setDialog(null)} />
+      )}
     </>
   );
 }

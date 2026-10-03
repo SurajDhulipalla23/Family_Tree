@@ -46,3 +46,10 @@ update public.people set birth_month = 3, birth_day = 14 where id = '00000000-00
 update public.people set birth_month = 8, birth_day = 2 where id = '00000000-0000-0000-0000-000000000005';
 update public.people set birth_month = 11, birth_day = 23 where id = '00000000-0000-0000-0000-000000000009';
 update public.people set birth_month = 6, deceased = true, death_year = 2015 where id = '00000000-0000-0000-0000-000000000001';
+
+-- Two birthdays that are always close to whenever the database was last reset, so the
+-- birthdays list has something in it during local testing.
+update public.people set birth_month = extract(month from current_date)::int, birth_day = extract(day from current_date)::int
+  where id = '00000000-0000-0000-0000-000000000008';
+update public.people set birth_month = extract(month from current_date + 3)::int, birth_day = extract(day from current_date + 3)::int
+  where id = '00000000-0000-0000-0000-000000000011';

@@ -83,3 +83,25 @@ export const TargetIcon = ({ className }: IconProps) => (
     <circle cx="12" cy="12" r="3" />
   </svg>
 );
+
+export const CakeIcon = ({ className }: IconProps) => (
+  <svg {...base} className={className}>
+    <path d="M4 21h16M5 21v-8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8" />
+    <path d="M5 16c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0" />
+    <path d="M12 11V8M12 4.5v.5" />
+  </svg>
+);
+
+export const RelationIcon = ({ className }: IconProps) => (
+  <svg {...base} className={className}>
+    <circle cx="6" cy="18" r="2.5" />
+    <circle cx="18" cy="18" r="2.5" />
+    <path d="M6 15.5V11a6 6 0 0 1 12 0v4.5" />
+  </svg>
+);
+
+export const SwapIcon = ({ className }: IconProps) => (
+  <svg {...base} className={className}>
+    <path d="M7 8h13l-3-3M17 16H4l3 3" />
+  </svg>
+);

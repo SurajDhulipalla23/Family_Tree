@@ -3,15 +3,17 @@
 import { useMemo, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { useFamily } from "@/components/FamilyProvider";
-import { PinIcon, SearchIcon } from "@/components/Icons";
+import { PinIcon, RelationIcon, SearchIcon } from "@/components/Icons";
 import { matchesQuery } from "@/components/PersonPicker";
+import { RelationDialog } from "@/components/RelationDialog";
 import { lifespan, shortPlace } from "@/lib/family";
 
 type Sort = "name" | "newest" | "place";
 
 export function PeopleGrid() {
-  const { people, select, userId } = useFamily();
+  const { people, select, userId, me } = useFamily();
   const [q, setQ] = useState("");
+  const [relating, setRelating] = useState(false);
   const [sort, setSort] = useState<Sort>("name");
 
   const shown = useMemo(() => {
@@ -41,7 +43,13 @@ export function PeopleGrid() {
           <option value="newest">Recently added</option>
           <option value="place">By country</option>
         </select>
+        {people.length > 1 && (
+          <button className="btn-ghost" onClick={() => setRelating(true)}>
+            <RelationIcon className="h-4 w-4" /> How are we related?
+          </button>
+        )}
       </div>
+      {relating && <RelationDialog initialB={me?.id ?? null} onClose={() => setRelating(false)} />}
 
       {shown.length === 0 && <p className="mt-16 text-center text-ink-3">{people.length === 0 ? "No one here yet." : "Nobody matches that."}</p>}
 

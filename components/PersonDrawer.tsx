@@ -99,7 +99,7 @@ function DrawerBody({ person }: { person: Person }) {
   const section = (label: string, ids: string[], as: "parent" | "partner" | "child" | "sibling") =>
     ids.length > 0 && (
       <div>
-        <h3 className="mb-2 text-xs font-semibold tracking-wide text-ink-3 uppercase">{label}</h3>
+        <h3 className="mb-2 eyebrow">{label}</h3>
         <ul className="flex flex-wrap gap-2">
           {ids.map((id) => {
             const p = graph.byId.get(id)!;
@@ -113,7 +113,7 @@ function DrawerBody({ person }: { person: Person }) {
                 {editingLinks && link && canUnlink(link) && (
                   <button
                     onClick={() => run(() => supabase.from("relationships").delete().eq("id", link.id))}
-                    className="mr-1 rounded-full p-1 text-ink-3 hover:bg-warm-soft hover:text-danger"
+                    className="mr-1 rounded-full p-1 text-ink-3 hover:bg-danger-soft hover:text-danger"
                     aria-label={`Remove link to ${p.full_name}`}
                   >
                     <CloseIcon className="h-3.5 w-3.5" />
@@ -131,7 +131,7 @@ function DrawerBody({ person }: { person: Person }) {
   return (
     <>
       <aside
-        className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col rounded-t-3xl border border-line bg-surface shadow-2xl md:inset-y-0 md:top-16 md:right-0 md:left-auto md:max-h-none md:w-[420px] md:rounded-none md:border-y-0 md:border-r-0"
+        className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col rounded-t-3xl border border-line bg-surface shadow-pop md:inset-y-0 md:top-16 md:right-0 md:left-auto md:max-h-none md:w-[420px] md:rounded-none md:border-y-0 md:border-r-0"
         aria-label={`${person.full_name}'s card`}
       >
         <div className="flex items-center justify-between px-5 pt-4">
@@ -147,7 +147,7 @@ function DrawerBody({ person }: { person: Person }) {
           <div className="flex items-start gap-4">
             <Avatar person={person} size={88} className={person.deceased ? "grayscale-[40%]" : ""} />
             <div className="min-w-0 pt-1">
-              <h2 className="font-serif text-2xl leading-tight">{person.full_name}</h2>
+              <h2 className="font-display text-2xl leading-tight">{person.full_name}</h2>
               {person.nickname && <p className="text-ink-2">“{person.nickname}”</p>}
               {span && <p className="mt-0.5 text-sm text-ink-3">{span}</p>}
               {birthday && birthday.inDays <= 30 && (
@@ -215,7 +215,7 @@ function DrawerBody({ person }: { person: Person }) {
 
           <div className="mt-7 space-y-4 border-t border-line pt-5">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg">Family</h3>
+              <h3 className="font-display text-lg">Family</h3>
               {hasRelatives && (
                 <button className="text-sm text-ink-3 hover:text-ink" onClick={() => setEditingLinks((v) => !v)}>
                   {editingLinks ? "Done" : "Edit links"}
@@ -229,7 +229,7 @@ function DrawerBody({ person }: { person: Person }) {
             {section("Children", children, "child")}
 
             <div>
-              <h3 className="text-xs font-semibold tracking-wide text-ink-3 uppercase">Add a relative</h3>
+              <h3 className="eyebrow">Add a relative</h3>
               <p className="mt-1 mb-2 text-xs text-ink-3">Including family who aren&apos;t on the app or have passed away.</p>
               <div className="flex flex-wrap gap-2">
                 {(["parent", "partner", "sibling", "child"] as const).map((rel) => (
@@ -246,7 +246,7 @@ function DrawerBody({ person }: { person: Person }) {
             </div>
           </div>
 
-          {error && <p className="mt-4 rounded-xl bg-warm-soft px-3 py-2 text-sm text-danger">{error}</p>}
+          {error && <p className="mt-4 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
 
           {canDelete && (
             <div className="mt-8 border-t border-line pt-4">

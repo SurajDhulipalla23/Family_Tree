@@ -113,7 +113,7 @@ export function AddRelativeDialog({
           <button
             key={m}
             onClick={() => setMode(m)}
-            className={`rounded-full px-3 py-1.5 font-medium ${mode === m ? "bg-surface text-ink shadow-sm" : "text-ink-3"}`}
+            className={`rounded-full px-3 py-1.5 font-medium ${mode === m ? "bg-surface text-ink shadow-card" : "text-ink-3"}`}
           >
             {m === "new" ? "Someone new" : "Already in the tree"}
           </button>
@@ -133,7 +133,7 @@ export function AddRelativeDialog({
             autoFocus
           />
           {otherParentField}
-          {error && <p className="rounded-xl bg-warm-soft px-3 py-2 text-sm text-danger">{error}</p>}
+          {error && <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
           <div className="flex justify-end gap-2">
             <button className="btn-ghost" onClick={onClose}>
               Cancel

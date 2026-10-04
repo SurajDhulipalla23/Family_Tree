@@ -37,8 +37,8 @@ const PersonNode = memo(function PersonNode({ data }: NodeProps<PersonNodeType>)
   return (
     <div
       style={{ width: PERSON_W, height: PERSON_H }}
-      className={`flex cursor-pointer items-center gap-3 rounded-2xl border bg-surface px-3 shadow-sm transition-shadow hover:shadow-md ${
-        isSelected ? "border-ink ring-2 ring-ink/20" : isMe ? "border-accent ring-2 ring-accent/25" : "border-line"
+      className={`flex cursor-pointer items-center gap-3 rounded-2xl border bg-surface px-3 shadow-card transition duration-150 hover:-translate-y-px hover:shadow-lift ${
+        isSelected ? "border-accent ring-[3px] ring-accent/30" : isMe ? "border-accent/70" : "border-line hover:border-edge"
       }`}
     >
       <Handle id="t" type="target" position={Position.Top} isConnectable={false} className={hiddenHandle} />
@@ -46,9 +46,13 @@ const PersonNode = memo(function PersonNode({ data }: NodeProps<PersonNodeType>)
       <Handle id="r" type="source" position={Position.Right} isConnectable={false} className={hiddenHandle} />
       <Avatar person={person} size={44} className={person.deceased ? "grayscale-[40%]" : ""} />
       <div className="min-w-0">
-        <p className="truncate font-serif text-[15px] leading-tight text-ink">
+        <p className="truncate font-display text-[15px] leading-tight text-ink">
           {person.full_name}
-          {isMe && <span className="ml-1.5 align-middle font-sans text-[10px] font-semibold text-accent uppercase">you</span>}
+          {isMe && (
+            <span className="ml-1.5 rounded-full bg-accent-soft px-1.5 py-px align-middle text-[10px] font-semibold tracking-normal text-accent uppercase">
+              you
+            </span>
+          )}
         </p>
         {sub && <p className="mt-0.5 truncate text-xs text-ink-3">{sub}</p>}
       </div>
@@ -156,7 +160,7 @@ function TreeCanvas() {
   if (people.length === 0) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-        <h1 className="font-serif text-3xl">The tree is empty</h1>
+        <h1 className="font-display text-3xl">The tree is empty</h1>
         <p className="mt-2 max-w-md text-ink-2">Start it off with your own card, then add parents, partners, and kids from there.</p>
         <Link href="/me" className="btn-primary mt-6">
           Add my card
@@ -182,7 +186,7 @@ function TreeCanvas() {
         maxZoom={2}
         colorMode="system"
       >
-        <Background gap={28} size={1.2} color="var(--line)" />
+        <Background gap={24} size={1.3} color="var(--edge)" style={{ opacity: 0.45 }} />
         <Controls showInteractive={false} position="bottom-left" />
         <MiniMap
           pannable
@@ -213,7 +217,7 @@ function TreeToolbar({ onPick }: { onPick: (id: string) => void }) {
         <div className="relative flex-1">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-3" />
           <input
-            className="field pl-9 shadow-sm"
+            className="field pl-9 shadow-card"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
@@ -227,21 +231,21 @@ function TreeToolbar({ onPick }: { onPick: (id: string) => void }) {
           />
         </div>
         {me && (
-          <button className="btn-ghost shrink-0 px-3 shadow-sm" onClick={() => onPick(me.id)} title="Find me">
+          <button className="btn-ghost shrink-0 px-3 shadow-card" onClick={() => onPick(me.id)} title="Find me">
             <TargetIcon className="h-4 w-4" />
             <span className="sr-only">Find me</span>
           </button>
         )}
-        <button className="btn-ghost shrink-0 px-3 shadow-sm" onClick={() => void fitView({ padding: 0.15, duration: 400 })}>
+        <button className="btn-ghost shrink-0 px-3 shadow-card" onClick={() => void fitView({ padding: 0.15, duration: 400 })}>
           All
         </button>
       </div>
       {results.length > 0 && (
-        <ul className="overflow-hidden rounded-xl border border-line bg-surface shadow-lg">
+        <ul className="overflow-hidden rounded-xl border border-line bg-surface p-1 shadow-lift">
           {results.map((p) => (
             <li key={p.id}>
               <button
-                className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-surface-2"
+                className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-surface-2"
                 onClick={() => {
                   onPick(p.id);
                   setQ("");

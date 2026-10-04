@@ -69,7 +69,7 @@ export function LoginForm({ next }: { next: string }) {
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
           />
         </div>
-        {error && <p className="rounded-xl bg-warm-soft px-3 py-2 text-sm text-danger">{error}</p>}
+        {error && <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
         <button className="btn-primary w-full py-3" disabled={busy || code.length < 6}>
           {busy ? "Checking…" : "Sign in"}
         </button>
@@ -103,7 +103,7 @@ export function LoginForm({ next }: { next: string }) {
           placeholder="you@example.com"
         />
       </div>
-      {error && <p className="rounded-xl bg-warm-soft px-3 py-2 text-sm text-danger">{error}</p>}
+      {error && <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
       <button className="btn-primary w-full py-3" disabled={busy}>
         {busy ? "Sending…" : "Email me a code"}
       </button>

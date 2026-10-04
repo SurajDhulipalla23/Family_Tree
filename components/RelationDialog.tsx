@@ -127,7 +127,7 @@ export function RelationDialog({
 
       {!picking && a && b && kin && (
         <div className="mt-5">
-          <p className="font-serif text-2xl leading-snug">
+          <p className="font-display text-2xl leading-snug">
             {kin.term ? (
               <>
                 {subject(a)} <span className="text-accent">{whose(b)} {kin.term}</span>
@@ -145,7 +145,7 @@ export function RelationDialog({
             </p>
           )}
 
-          <h3 className="mt-6 mb-3 text-xs font-semibold tracking-wide text-ink-3 uppercase">How they connect</h3>
+          <h3 className="mt-6 mb-3 eyebrow">How they connect</h3>
           <ol className="ml-2 space-y-4 border-l border-line pl-5">
             {chain.map(({ members, caption }, i) => {
               const end = i === 0 || i === chain.length - 1;

@@ -25,7 +25,7 @@ export function MyCard() {
         </>
       ) : (
         <>
-          <h1 className="font-serif text-4xl">Add yourself to the tree</h1>
+          <h1 className="font-display text-4xl">Add yourself to the tree</h1>
           <p className="mt-2 text-ink-2">A quick card so family knows who you are, what you&apos;re up to, and where you live.</p>
           {unclaimed.length > 0 && <ClaimPanel candidates={unclaimed} />}
           <CreateMine />
@@ -61,7 +61,7 @@ function ClaimPanel({ candidates }: { candidates: Person[] }) {
 
   return (
     <section className="mt-8 rounded-2xl border border-line bg-surface p-5">
-      <h2 className="font-serif text-xl">Did a relative already add you?</h2>
+      <h2 className="font-display text-xl">Did a relative already add you?</h2>
       <p className="mt-1 text-sm text-ink-2">If so, claim that card instead of making a new one. Your connections stay in place.</p>
       {!open ? (
         <button className="btn-ghost mt-4" onClick={() => setOpen(true)}>
@@ -70,7 +70,7 @@ function ClaimPanel({ candidates }: { candidates: Person[] }) {
       ) : (
         <div className="mt-4 space-y-3">
           <PersonPicker people={candidates} selectedId={picked?.id ?? null} onSelect={setPicked} placeholder="Search for your name" />
-          {error && <p className="rounded-xl bg-warm-soft px-3 py-2 text-sm text-danger">{error}</p>}
+          {error && <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
           <button className="btn-primary" disabled={!picked} onClick={claim}>
             {picked ? `Yes, I'm ${picked.full_name}` : "Pick your card"}
           </button>
@@ -92,7 +92,7 @@ function CreateMine() {
 
   return (
     <section className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-6">
-      <h2 className="mb-5 font-serif text-xl">Your card</h2>
+      <h2 className="mb-5 font-display text-xl">Your card</h2>
       <PersonForm isSelf submitLabel="Create my card" onSubmit={create} />
     </section>
   );
@@ -113,7 +113,7 @@ function EditMine({ me }: { me: Person }) {
   return (
     <section className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-6">
       <div className="mb-5 flex items-center justify-between">
-        <h2 className="font-serif text-xl">Your card</h2>
+        <h2 className="font-display text-xl">Your card</h2>
         <button className="text-sm text-ink-3 hover:text-ink" onClick={() => select(me.id)}>
           Preview
         </button>
@@ -127,7 +127,7 @@ function AddFamilyPanel({ me }: { me: Person }) {
   const [relation, setRelation] = useState<RelationChoice | null>(null);
   return (
     <section className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-6">
-      <h2 className="font-serif text-xl">Add family who aren&apos;t on the app</h2>
+      <h2 className="font-display text-xl">Add family who aren&apos;t on the app</h2>
       <p className="mt-1 text-sm text-ink-2">
         Grandparents who&apos;d rather not deal with technology, relatives who have passed away, little kids: make a card for them. Anyone in
         the family can fill it in, and if they ever sign up they can claim it as their own.
@@ -202,7 +202,7 @@ function ConnectPanel({ me }: { me: Person }) {
   if (others.length === 0) {
     return (
       <section className="rounded-2xl border border-line bg-accent-soft p-5">
-        <h1 className="font-serif text-2xl">You&apos;re the first one here</h1>
+        <h1 className="font-display text-2xl">You&apos;re the first one here</h1>
         <p className="mt-1 text-ink-2">
           Start the tree by adding your parents, partner, or kids from your card, then invite relatives with the{" "}
           <strong>Invite</strong> button.
@@ -219,7 +219,7 @@ function ConnectPanel({ me }: { me: Person }) {
       <div className="flex items-center gap-3">
         <Avatar person={me} size={44} />
         <div>
-          <h1 className="font-serif text-2xl">{connections === 0 ? "Last step: find your place" : "Add a connection"}</h1>
+          <h1 className="font-display text-2xl">{connections === 0 ? "Last step: find your place" : "Add a connection"}</h1>
           <p className="text-sm text-ink-2">
             {connections === 0
               ? "Connect yourself to someone already in the tree."
@@ -263,7 +263,7 @@ function ConnectPanel({ me }: { me: Person }) {
         </div>
       )}
 
-      {error && <p className="mt-3 rounded-xl bg-warm-soft px-3 py-2 text-sm text-danger">{error}</p>}
+      {error && <p className="mt-3 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
       {done && <p className="mt-3 text-sm font-medium text-accent">{done}</p>}
 
       <div className="mt-4 flex flex-wrap items-center gap-3">

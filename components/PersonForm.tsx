@@ -300,7 +300,7 @@ export function PersonForm({
 
       {children}
 
-      {error && <p className="rounded-xl bg-warm-soft px-3 py-2 text-sm text-danger">{error}</p>}
+      {error && <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
 
       <div className="flex justify-end gap-2 pt-1">
         {onCancel && (

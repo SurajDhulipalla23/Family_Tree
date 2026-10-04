@@ -1,39 +1,68 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f7f3ec;
-  --surface: #fffdf9;
-  --surface-2: #f1ebe1;
-  --ink: #2b2622;
-  --ink-2: #5f564e;
-  --ink-3: #8a8178;
-  --line: #e4dccf;
-  --accent: #3f6b4f;
+  --paper: #f4f7f5;
+  --surface: #ffffff;
+  --surface-2: #edf2ee;
+  --ink: #0d1f17;
+  --ink-2: #3f5248;
+  --ink-3: #6f8278;
+  --line: #dce4de;
+  --accent: #0f5a3d;
   --accent-ink: #ffffff;
-  --accent-soft: #e3ece4;
-  --warm: #b8603e;
-  --warm-soft: #f6e4da;
-  --danger: #b3412f;
-  --edge: #b9ae9f;
+  --accent-soft: #dcebe3;
+  --warm: #8f6410;
+  --warm-soft: #f6eed9;
+  --danger: #b3382c;
+  --danger-soft: #fbe9e6;
+  --edge: #a7b8ad;
+  --shadow-rgb: 13 40 28;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #171513;
-    --surface: #211e1b;
-    --surface-2: #2a2622;
-    --ink: #efe8de;
-    --ink-2: #c3b9ad;
-    --ink-3: #8f857a;
-    --line: #3a342e;
-    --accent: #8cc09c;
-    --accent-ink: #12201a;
-    --accent-soft: #24352a;
-    --warm: #e49a78;
-    --warm-soft: #3b2a22;
-    --danger: #ec8a78;
-    --edge: #5b534a;
+    --paper: #08130e;
+    --surface: #0f1d16;
+    --surface-2: #17281f;
+    --ink: #e9f1ec;
+    --ink-2: #b2c3b9;
+    --ink-3: #7b8f84;
+    --line: #213329;
+    --accent: #56c992;
+    --accent-ink: #052014;
+    --accent-soft: #143424;
+    --warm: #e3bb6a;
+    --warm-soft: #33290f;
+    --danger: #f08a7a;
+    --danger-soft: #3a1c18;
+    --edge: #3f5649;
+    --shadow-rgb: 0 0 0;
   }
+}
+
+/* The front door (home, invite, sign-in) is always deep evergreen, whatever the system theme. */
+.ft-evergreen {
+  --paper: #082c1f;
+  --surface: #0e3a29;
+  --surface-2: #164833;
+  --ink: #f1f7f3;
+  --ink-2: #bcd2c6;
+  --ink-3: #86a596;
+  --line: #22543e;
+  --accent: #6ddba5;
+  --accent-ink: #052014;
+  --accent-soft: #14402e;
+  --warm: #e8c476;
+  --warm-soft: #3a3113;
+  --danger: #ffa392;
+  --danger-soft: #4a221c;
+  --edge: #3f6b57;
+  --shadow-rgb: 0 0 0;
+  color: var(--ink);
+  background:
+    radial-gradient(60rem 36rem at 85% -10%, rgb(109 219 165 / 0.16), transparent 60%),
+    radial-gradient(48rem 32rem at -10% 110%, rgb(109 219 165 / 0.1), transparent 60%),
+    linear-gradient(160deg, #0e4a33 0%, #082c1f 52%, #04170f 100%);
 }
 
 @theme inline {
@@ -50,8 +79,12 @@
   --color-warm: var(--warm);
   --color-warm-soft: var(--warm-soft);
   --color-danger: var(--danger);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --color-danger-soft: var(--danger-soft);
+  --color-edge: var(--edge);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgb(var(--shadow-rgb) / 0.05), 0 6px 20px -8px rgb(var(--shadow-rgb) / 0.12);
+  --shadow-lift: 0 2px 4px rgb(var(--shadow-rgb) / 0.06), 0 14px 32px -12px rgb(var(--shadow-rgb) / 0.22);
+  --shadow-pop: 0 4px 10px rgb(var(--shadow-rgb) / 0.08), 0 28px 64px -16px rgb(var(--shadow-rgb) / 0.35);
 }
 
 body {
@@ -59,28 +92,58 @@ body {
   color: var(--ink);
 }
 
+::selection {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+/* In the base layer so utilities such as the field's own focus ring can replace it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Names and headings: same family as the body, set tighter and heavier. */
+@utility font-display {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+}
+@utility eyebrow {
+  @apply text-[11px] font-semibold tracking-[0.08em] text-ink-3 uppercase;
+}
+@utility card {
+  @apply rounded-2xl border border-line bg-surface shadow-card;
+}
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-accent text-accent-ink hover:brightness-110;
+  @apply btn bg-accent text-accent-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(var(--shadow-rgb)/0.2)] hover:brightness-110;
 }
 @utility btn-ghost {
-  @apply btn border border-line bg-surface text-ink hover:bg-surface-2;
+  @apply btn border border-line bg-surface text-ink hover:border-edge hover:bg-surface-2;
 }
 @utility btn-danger {
-  @apply btn border border-line bg-surface text-danger hover:bg-surface-2;
+  @apply btn border border-line bg-surface text-danger hover:border-danger/40 hover:bg-danger-soft;
 }
 @utility field {
-  @apply w-full rounded-xl border border-line bg-surface px-3 py-2 text-ink placeholder:text-ink-3 focus:border-accent focus:ring-2 focus:ring-accent/25 focus:outline-none;
+  @apply w-full rounded-xl border border-line bg-surface px-3 py-2 text-ink transition-colors placeholder:text-ink-3 hover:border-edge focus:border-accent focus:ring-[3px] focus:ring-accent/20 focus:outline-none;
 }
 @utility label {
-  @apply mb-1 block text-sm font-medium text-ink-2;
+  @apply mb-1.5 block text-sm font-medium text-ink-2;
 }
 
 /* React Flow and Leaflet theming */
 .react-flow__attribution {
   background: transparent !important;
+}
+.react-flow__controls {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.05), 0 6px 20px -8px rgb(var(--shadow-rgb) / 0.12) !important;
 }
 .react-flow__controls-button {
   background: var(--surface) !important;
@@ -88,9 +151,17 @@ body {
   fill: var(--ink-2) !important;
   color: var(--ink-2) !important;
 }
+.react-flow__controls-button:hover {
+  background: var(--surface-2) !important;
+}
+.react-flow__minimap {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
 .leaflet-container {
   /* Matches the map's ocean colour so the area beyond the poles doesn't look broken. */
-  background: #b4d2db;
+  background: #b9d3d6;
   font-family: inherit;
 }
 .leaflet-popup-content-wrapper,
@@ -98,15 +169,18 @@ body {
   background: var(--surface);
   color: var(--ink);
 }
+.leaflet-popup-content-wrapper {
+  border-radius: 16px;
+}
 .leaflet-popup-content {
   margin: 12px 14px;
 }
 .ft-light-tiles {
-  filter: saturate(0.75) brightness(1.02);
+  filter: saturate(0.6) brightness(1.03);
 }
 @media (prefers-color-scheme: dark) {
   .leaflet-container {
-    background: #1d3640;
+    background: #16302f;
   }
 }
 .ft-dark-tiles {

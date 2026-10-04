@@ -51,7 +51,7 @@ export function BirthdaysDialog({ onClose }: { onClose: () => void }) {
       <div className="space-y-5">
         {groups.map((group) => (
           <section key={group.label}>
-            <h3 className="mb-1.5 text-xs font-semibold tracking-wide text-ink-3 uppercase">{group.label}</h3>
+            <h3 className="mb-1.5 eyebrow">{group.label}</h3>
             <ul className={`overflow-hidden rounded-xl border ${group.label === "Today" ? "border-warm/40 bg-warm-soft" : "border-line"}`}>
               {group.items.map(({ person, inDays, on, turns }) => (
                 <li key={person.id} className="border-b border-line last:border-b-0">

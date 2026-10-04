@@ -60,19 +60,19 @@ export function PeopleGrid() {
             <li key={p.id}>
               <button
                 onClick={() => select(p.id)}
-                className={`flex h-full w-full flex-col rounded-2xl border bg-surface p-4 text-left transition hover:-translate-y-0.5 hover:shadow-md ${
-                  p.owner_id === userId ? "border-accent" : "border-line"
+                className={`flex h-full w-full flex-col rounded-2xl border bg-surface p-4 text-left shadow-card transition duration-150 hover:-translate-y-0.5 hover:shadow-lift ${
+                  p.owner_id === userId ? "border-accent/70" : "border-line hover:border-edge"
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <Avatar person={p} size={52} className={p.deceased ? "grayscale-[40%]" : ""} />
                   <div className="min-w-0">
-                    <p className="truncate font-serif text-lg leading-tight">{p.full_name}</p>
+                    <p className="truncate font-display text-[17px] leading-tight">{p.full_name}</p>
                     <p className="truncate text-sm text-ink-2">{p.headline ?? (p.nickname ? `“${p.nickname}”` : "")}</p>
                   </div>
                 </div>
                 {p.bio && <p className="mt-3 line-clamp-3 text-sm text-ink-2">{p.bio}</p>}
-                <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs text-ink-3">
+                <div className="mt-auto flex items-center justify-between gap-2 pt-4 text-xs text-ink-3">
                   <span className="flex min-w-0 items-center gap-1">
                     {p.location_name && (
                       <>

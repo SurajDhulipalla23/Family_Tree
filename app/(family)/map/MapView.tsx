@@ -34,10 +34,10 @@ function markerIcon(cluster: Cluster, highlight: boolean) {
   const first = cluster.people[0];
   const face = first.photo_url
     ? `<img src="${escape(first.photo_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:9999px" />`
-    : `<span style="font-family:var(--font-fraunces),serif;font-weight:600;font-size:15px">${escape(initials(first.full_name))}</span>`;
+    : `<span style="font-family:var(--font-geist),sans-serif;font-weight:600;font-size:14px;letter-spacing:-0.02em">${escape(initials(first.full_name))}</span>`;
   const count =
     cluster.people.length > 1
-      ? `<span style="position:absolute;top:-4px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:9999px;background:var(--warm);color:#fff;font:600 11px/20px var(--font-inter),sans-serif;text-align:center;box-shadow:0 0 0 2px var(--surface)">${cluster.people.length}</span>`
+      ? `<span style="position:absolute;top:-4px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:9999px;background:var(--accent);color:var(--accent-ink);font:600 11px/20px var(--font-geist),sans-serif;text-align:center;box-shadow:0 0 0 2px var(--surface)">${cluster.people.length}</span>`
       : "";
   const ring = highlight ? "var(--ink)" : "var(--surface)";
   return L.divIcon({
@@ -73,8 +73,8 @@ function useZoom(map: L.Map | null) {
 
 export default function MapView() {
   const { people, select, me } = useFamily();
-  const focus = useSearchParams().get("focus");
   const dark = usePrefersDark();
+  const focus = useSearchParams().get("focus");
   const [map, setMap] = useState<L.Map | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const markers = useRef(new Map<string, L.Marker>());
@@ -198,13 +198,13 @@ export default function MapView() {
       </MapContainer>
 
       <div className="pointer-events-none absolute inset-x-3 top-3 z-[500] flex flex-col items-start gap-2 md:right-auto md:w-80">
-        <div className="pointer-events-auto w-full rounded-2xl border border-line bg-surface/95 shadow-lg backdrop-blur">
+        <div className="pointer-events-auto w-full rounded-2xl border border-line bg-surface/95 shadow-lift backdrop-blur">
           <button
             className="flex w-full items-center justify-between px-4 py-3 text-left md:cursor-default"
             onClick={() => setPanelOpen((o) => !o)}
           >
             <span>
-              <span className="block font-serif text-lg leading-tight">
+              <span className="block font-display text-lg leading-tight">
                 {places.length === 0 ? "No one on the map yet" : `${countries.size} ${countries.size === 1 ? "country" : "countries"}, ${places.length} ${places.length === 1 ? "place" : "places"}`}
               </span>
               <span className="text-xs text-ink-3">

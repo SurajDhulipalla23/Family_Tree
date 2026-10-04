@@ -105,3 +105,20 @@ export const SwapIcon = ({ className }: IconProps) => (
     <path d="M7 8h13l-3-3M17 16H4l3 3" />
   </svg>
 );
+
+/** The app's mark: an evergreen on a deep green tile. Colours are fixed so it reads the same in every theme. */
+export function LogoMark({ className = "h-9 w-9" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 36 36" className={className} aria-hidden>
+      <defs>
+        <linearGradient id="ft-logo" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#17714d" />
+          <stop offset="1" stopColor="#083524" />
+        </linearGradient>
+      </defs>
+      <rect width="36" height="36" rx="10" fill="url(#ft-logo)" />
+      <path d="M18 7l5.2 6.6h-2.7l4.3 5.6h-3.1l4.5 5.8H9.8l4.5-5.8h-3.1l4.3-5.6h-2.7z" fill="#eafaf1" />
+      <rect x="16.6" y="25" width="2.8" height="4.2" rx="1" fill="#eafaf1" />
+    </svg>
+  );
+}

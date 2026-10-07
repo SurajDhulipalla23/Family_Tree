@@ -91,7 +91,13 @@ as $$
 begin
   new.updated_at := now();
   if tg_op = 'UPDATE' then
-    new.created_by := old.created_by;
+    -- created_by never changes, with one exception: deleting the account that created a
+    -- card clears it (the foreign key's ON DELETE SET NULL arrives here as an update).
+    -- Members cannot read auth.users, so a member trying to clear it gets an error.
+    if not (new.created_by is null and old.created_by is not null
+            and not exists (select 1 from auth.users where id = old.created_by)) then
+      new.created_by := old.created_by;
+    end if;
     new.created_at := old.created_at;
   end if;
   return new;

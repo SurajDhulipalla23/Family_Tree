@@ -9,11 +9,12 @@ import type { Person, RelationChoice, Relationship } from "@/lib/types";
 import { useToday } from "@/lib/useToday";
 import { Avatar } from "./Avatar";
 import { useFamily } from "./FamilyProvider";
-import { CakeIcon, CloseIcon, GlobeIcon, PinIcon, PlusIcon, RelationIcon, TreeIcon } from "./Icons";
+import { CakeIcon, CloseIcon, GlobeIcon, LinkIcon, PinIcon, PlusIcon, RelationIcon, TreeIcon } from "./Icons";
+import { PersonalLinkDialog } from "./PersonalLink";
 import { RelationDialog } from "./RelationDialog";
 import { AddRelativeDialog, EditPersonDialog } from "./RelativeDialogs";
 
-type Dialog = { kind: "edit" } | { kind: "add"; relation: RelationChoice } | { kind: "relation" } | null;
+type Dialog = { kind: "edit" } | { kind: "add"; relation: RelationChoice } | { kind: "relation" } | { kind: "link" } | null;
 
 export function PersonDrawer() {
   const { selectedId, select, graph } = useFamily();
@@ -34,7 +35,7 @@ export function PersonDrawer() {
 }
 
 function DrawerBody({ person }: { person: Person }) {
-  const { supabase, userId, me, graph, relationships, refresh, select } = useFamily();
+  const { supabase, userId, me, graph, relationships, refresh, select, isAdmin, family } = useFamily();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [editingLinks, setEditingLinks] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,7 +48,10 @@ function DrawerBody({ person }: { person: Person }) {
   const partners = graph.partnersOf(person.id);
   const siblings = graph.siblingsOf(person.id);
   const children = graph.childrenOf(person.id);
-  const canDelete = isMe || (!claimed && person.created_by === userId);
+  const canDelete = isAdmin || isMe || (!claimed && person.created_by === userId);
+  // Mirrors the database rules in card_link_token: your own card; a card nobody has
+  // opened yet (admins only while joining is paused); admins for a card already in use.
+  const canGetLink = !person.deceased && (isMe || isAdmin || (!claimed && family.joining_open));
 
   // What this person is to the viewer, e.g. "Your first cousin".
   const toMe = useMemo(() => (me && !isMe ? findKinship(graph, person.id, me.id)?.term : null), [graph, person.id, me, isMe]);
@@ -66,7 +70,7 @@ function DrawerBody({ person }: { person: Person }) {
   }
 
   function canUnlink(r: Relationship) {
-    if (r.created_by === userId) return true;
+    if (isAdmin || r.created_by === userId) return true;
     return [r.person_a, r.person_b].some((id) => graph.byId.get(id)?.owner_id === userId);
   }
 
@@ -136,7 +140,7 @@ function DrawerBody({ person }: { person: Person }) {
       >
         <div className="flex items-center justify-between px-5 pt-4">
           <span className="text-xs font-medium text-ink-3">
-            {isMe ? "Your card" : claimed ? "Written by them" : "Added by family · not claimed yet"}
+            {isMe ? "Your card" : claimed ? "Their own card" : "Added by family · not opened by them yet"}
           </span>
           <button onClick={() => select(null)} className="rounded-full p-1.5 text-ink-3 hover:bg-surface-2 hover:text-ink" aria-label="Close">
             <CloseIcon />
@@ -211,6 +215,11 @@ function DrawerBody({ person }: { person: Person }) {
             <button className="btn-ghost" onClick={() => setDialog({ kind: "relation" })}>
               <RelationIcon className="h-4 w-4" /> {me && !isMe ? "How we're related" : "Related to…"}
             </button>
+            {canGetLink && (
+              <button className="btn-ghost" onClick={() => setDialog({ kind: "link" })}>
+                <LinkIcon className="h-4 w-4" /> {isMe ? "My personal link" : "Send them a link"}
+              </button>
+            )}
           </div>
 
           <div className="mt-7 space-y-4 border-t border-line pt-5">
@@ -260,6 +269,7 @@ function DrawerBody({ person }: { person: Person }) {
 
       {dialog?.kind === "edit" && <EditPersonDialog person={person} onClose={() => setDialog(null)} />}
       {dialog?.kind === "add" && <AddRelativeDialog target={person} relation={dialog.relation} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "link" && <PersonalLinkDialog person={person} self={isMe} onClose={() => setDialog(null)} />}
       {dialog?.kind === "relation" && (
         <RelationDialog initialA={person.id} initialB={me && !isMe ? me.id : null} onClose={() => setDialog(null)} />
       )}

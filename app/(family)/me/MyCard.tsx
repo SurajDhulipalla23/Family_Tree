@@ -4,16 +4,20 @@ import Link from "next/link";
 import { useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { PlusIcon } from "@/components/Icons";
+import { linkError, PersonalLinkBox } from "@/components/PersonalLink";
 import { useFamily } from "@/components/FamilyProvider";
 import { PersonForm } from "@/components/PersonForm";
 import { PersonPicker } from "@/components/PersonPicker";
 import { AddRelativeDialog } from "@/components/RelativeDialogs";
 import { friendlyError, linkPeople } from "@/lib/family";
+import { isLinkAccount } from "@/lib/linkAccounts";
 import type { Person, PersonInput, RelationChoice } from "@/lib/types";
 
 export function MyCard() {
   const { me, people, email } = useFamily();
-  const unclaimed = people.filter((p) => p.owner_id === null);
+  const linkOnly = isLinkAccount(email);
+  // Anyone living could be the person holding this phone, whether or not their card is claimed yet.
+  const candidates = people.filter((p) => !p.deceased);
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
@@ -22,20 +26,37 @@ export function MyCard() {
           <ConnectPanel me={me} />
           <AddFamilyPanel me={me} />
           <EditMine me={me} />
+          <section className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+            <h2 className="font-display text-xl">Your personal link</h2>
+            <p className="mt-1 mb-4 text-sm text-ink-2">
+              This opens your card on any phone, tablet, or computer. Send it to yourself, so you can get back in if this device ever
+              forgets you. Anyone who opens it can edit your card, so keep it to yourself.
+            </p>
+            <PersonalLinkBox person={me} self />
+          </section>
         </>
       ) : (
         <>
           <h1 className="font-display text-4xl">Add yourself to the tree</h1>
           <p className="mt-2 text-ink-2">A quick card so family knows who you are, what you&apos;re up to, and where you live.</p>
-          {unclaimed.length > 0 && <ClaimPanel candidates={unclaimed} />}
+          {candidates.length > 0 && <ClaimPanel candidates={candidates} />}
           <CreateMine />
         </>
       )}
 
       <div className="mt-12 flex items-center justify-between border-t border-line pt-5 text-sm text-ink-3">
-        <span>Signed in as {email}</span>
-        <form action="/auth/signout" method="post">
-          <button className="hover:text-ink">Sign out</button>
+        <span>{linkOnly ? "This device opens the tree without a password." : `Signed in as ${email}`}</span>
+        <form
+          action="/auth/signout"
+          method="post"
+          onSubmit={(e) => {
+            const warning = me
+              ? "Sign out on this device? To get back in you'll need your personal link."
+              : "Sign out on this device? To get back in you'll need the family invite link.";
+            if (linkOnly && !confirm(warning)) e.preventDefault();
+          }}
+        >
+          <button className="shrink-0 hover:text-ink">Sign out</button>
         </form>
       </div>
     </div>
@@ -43,26 +64,51 @@ export function MyCard() {
 }
 
 function ClaimPanel({ candidates }: { candidates: Person[] }) {
-  const { supabase, userId, refresh } = useFamily();
+  const { supabase, userId, refresh, isAdmin, adminNames } = useFamily();
   const [picked, setPicked] = useState<Person | null>(null);
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function claim() {
     if (!picked) return;
-    const { error } = await supabase
-      .from("people")
-      .update({ owner_id: userId })
-      .eq("id", picked.id)
-      .is("owner_id", null);
-    if (error) setError(friendlyError(error.message));
-    else await refresh();
+    setBusy(true);
+    setError(null);
+
+    if (picked.owner_id === null) {
+      const { error } = await supabase.from("people").update({ owner_id: userId }).eq("id", picked.id).is("owner_id", null);
+      if (error) setError(friendlyError(error.message));
+      else await refresh();
+      setBusy(false);
+      return;
+    }
+
+    // The card already has an account (this person was here before, maybe on another
+    // phone). Only an admin can hand out the link to a card that is in use.
+    if (!isAdmin) {
+      const who = adminNames.length > 0 ? adminNames.join(" or ") : "an admin of this tree";
+      setError(`That card is already in use, maybe on your old phone. Ask ${who} to send you your personal link, then open it here.`);
+      setBusy(false);
+      return;
+    }
+    const { data: token, error } = await supabase.rpc("card_link_token", { person: picked.id });
+    if (error || !token) {
+      setError(linkError(error?.message));
+      setBusy(false);
+      return;
+    }
+    // A full page load on purpose, so nothing in this tab keeps using the old account.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign(`/k/${token}`);
   }
 
   return (
     <section className="mt-8 rounded-2xl border border-line bg-surface p-5">
-      <h2 className="font-display text-xl">Did a relative already add you?</h2>
-      <p className="mt-1 text-sm text-ink-2">If so, claim that card instead of making a new one. Your connections stay in place.</p>
+      <h2 className="font-display text-xl">Already on the tree?</h2>
+      <p className="mt-1 text-sm text-ink-2">
+        If a relative added you, or you were here before on another phone, pick your card instead of making a new one. Your connections
+        stay in place.
+      </p>
       {!open ? (
         <button className="btn-ghost mt-4" onClick={() => setOpen(true)}>
           Look for my card
@@ -71,8 +117,8 @@ function ClaimPanel({ candidates }: { candidates: Person[] }) {
         <div className="mt-4 space-y-3">
           <PersonPicker people={candidates} selectedId={picked?.id ?? null} onSelect={setPicked} placeholder="Search for your name" />
           {error && <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
-          <button className="btn-primary" disabled={!picked} onClick={claim}>
-            {picked ? `Yes, I'm ${picked.full_name}` : "Pick your card"}
+          <button className="btn-primary" disabled={!picked || busy} onClick={claim}>
+            {busy ? "Opening…" : picked ? `Yes, I'm ${picked.full_name}` : "Pick your card"}
           </button>
         </div>
       )}

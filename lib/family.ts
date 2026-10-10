@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Person, Relationship, RelationChoice } from "./types";
+import type { FamilyInfo, Person, Relationship, RelationChoice } from "./types";
 
 const PAGE_SIZE = 1000;
 
@@ -25,6 +25,17 @@ export async function loadFamily(supabase: SupabaseClient) {
     fetchAll<Relationship>(supabase, "relationships", "created_at"),
   ]);
   return { people, relationships };
+}
+
+/** The family's settings and who its admins are. Null once this account is no longer a member. */
+export async function loadAccess(supabase: SupabaseClient) {
+  const [{ data: family, error }, { data: admins }] = await Promise.all([
+    supabase.from("family").select("name, join_code, joining_open").maybeSingle<FamilyInfo>(),
+    supabase.from("members").select("user_id").eq("is_admin", true),
+  ]);
+  // A failed request is not the same as "no longer a member".
+  if (error) throw new Error(error.message);
+  return family ? { family, adminIds: (admins ?? []).map((m) => m.user_id as string) } : null;
 }
 
 export type FamilyGraph = {

@@ -5,7 +5,7 @@ import { useFamily } from "./FamilyProvider";
 import { Modal } from "./Modal";
 
 export function InviteDialog({ onClose }: { onClose: () => void }) {
-  const { family } = useFamily();
+  const { family, isAdmin } = useFamily();
   const [copied, setCopied] = useState<"link" | "message" | null>(null);
   const link = `${window.location.origin}/join/${family.join_code}`;
   const message = `I'm putting together our family tree. Add a quick card about yourself (where you live, what you're up to) and connect yourself to the family: ${link}`;
@@ -18,8 +18,14 @@ export function InviteDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal title="Invite family" onClose={onClose}>
+      {!family.joining_open && (
+        <p className="mb-4 rounded-xl bg-warm-soft px-3 py-2 text-sm text-warm">
+          Joining is paused, so this link won&apos;t let anyone new in right now.{" "}
+          {isAdmin ? "You can turn it back on under Manage." : "Ask an admin if someone needs to be added."}
+        </p>
+      )}
       <p className="text-ink-2">
-        Send this link to relatives. Anyone who opens it can sign in with their email, add their own card, and invite others in turn.
+        Send this link to relatives, for example in the family group chat. Anyone who opens it can join with one tap, add their own card, and invite others in turn.
       </p>
       <div className="mt-4 flex gap-2">
         <input className="field font-mono text-sm" readOnly value={link} onFocus={(e) => e.target.select()} />

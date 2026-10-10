@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Avatar } from "./Avatar";
 import { BirthdaysDialog, useUpcomingBirthdays } from "./BirthdaysDialog";
 import { useFamily } from "./FamilyProvider";
-import { CakeIcon, CardsIcon, GlobeIcon, LinkIcon, LogoMark, TreeIcon, UserIcon } from "./Icons";
+import { CakeIcon, CardsIcon, GlobeIcon, LinkIcon, LogoMark, ShieldIcon, TreeIcon, UserIcon } from "./Icons";
 import { InviteDialog } from "./InviteDialog";
 
 const TABS = [
@@ -16,7 +16,7 @@ const TABS = [
 ];
 
 export function AppHeader() {
-  const { family, me, people } = useFamily();
+  const { family, me, people, isAdmin } = useFamily();
   const pathname = usePathname();
   const [dialog, setDialog] = useState<"invite" | "birthdays" | null>(null);
   const thisWeek = useUpcomingBirthdays().filter((b) => b.inDays <= 7).length;
@@ -73,6 +73,12 @@ export function AppHeader() {
             <LinkIcon className="h-4 w-4" />
             <span className="hidden md:inline">Invite</span>
           </button>
+          {isAdmin && (
+            <Link href="/admin" className="btn-ghost px-3" aria-label="Manage the family tree">
+              <ShieldIcon className="h-4 w-4" />
+              <span className="hidden lg:inline">Manage</span>
+            </Link>
+          )}
           <Link
             href="/me"
             className="flex items-center gap-2 rounded-full border border-line bg-surface p-1 transition-colors hover:border-edge hover:bg-surface-2 md:pr-3.5"

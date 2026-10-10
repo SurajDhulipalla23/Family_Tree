@@ -107,6 +107,13 @@ export const SwapIcon = ({ className }: IconProps) => (
 );
 
 /** The app's mark: an evergreen on a deep green tile. Colours are fixed so it reads the same in every theme. */
+export const ShieldIcon = ({ className }: IconProps) => (
+  <svg {...base} className={className}>
+    <path d="M12 3l7 3v5.5c0 4.2-2.9 7.9-7 9.5-4.1-1.6-7-5.3-7-9.5V6l7-3z" />
+    <path d="M9.2 12.2l2 2 3.6-4" />
+  </svg>
+);
+
 export function LogoMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
     <svg viewBox="0 0 36 36" className={className} aria-hidden>

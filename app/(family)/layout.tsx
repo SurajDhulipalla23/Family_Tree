@@ -3,9 +3,8 @@ import { AddCardBanner } from "@/components/AddCardBanner";
 import { AppHeader, MobileTabs } from "@/components/AppHeader";
 import { FamilyProvider } from "@/components/FamilyProvider";
 import { PersonDrawer } from "@/components/PersonDrawer";
-import { loadFamily } from "@/lib/family";
+import { loadAccess, loadFamily } from "@/lib/family";
 import { createClient } from "@/lib/supabase/server";
-import type { FamilyInfo } from "@/lib/types";
 
 export default async function FamilyLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -15,8 +14,8 @@ export default async function FamilyLayout({ children }: { children: React.React
   if (!user) redirect("/login");
 
   // RLS only returns the family row to members.
-  const { data: family } = await supabase.from("family").select("name, join_code").maybeSingle<FamilyInfo>();
-  if (!family) redirect("/");
+  const access = await loadAccess(supabase);
+  if (!access) redirect("/");
 
   const { people, relationships } = await loadFamily(supabase);
 
@@ -24,7 +23,8 @@ export default async function FamilyLayout({ children }: { children: React.React
     <FamilyProvider
       userId={user.id}
       email={user.email ?? null}
-      family={family}
+      family={access.family}
+      initialAdminIds={access.adminIds}
       initialPeople={people}
       initialRelationships={relationships}
     >

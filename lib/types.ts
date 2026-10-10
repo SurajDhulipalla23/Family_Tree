@@ -50,6 +50,8 @@ export type Relationship = {
 export type FamilyInfo = {
   name: string;
   join_code: string;
+  /** False while an admin has paused the invite link. */
+  joining_open: boolean;
 };
 
 export type RelationChoice = "parent" | "child" | "partner" | "sibling";

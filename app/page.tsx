@@ -1,6 +1,7 @@
 import type { Viewport } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { EMAIL_SIGN_IN, isLinkAccount } from "@/lib/linkAccounts";
 import { createClient } from "@/lib/supabase/server";
 import { LogoMark } from "@/components/Icons";
 import { JoinLinkForm } from "./JoinLinkForm";
@@ -41,7 +42,11 @@ export default async function HomePage() {
 
           {user ? (
             <div className="mt-9 rounded-2xl border border-line bg-surface/70 p-5 backdrop-blur">
-              <p className="font-medium">You&apos;re signed in as {user.email}, but haven&apos;t joined a family yet.</p>
+              <p className="font-medium">
+                {isLinkAccount(user.email)
+                  ? "This device is signed in, but hasn't joined a family yet."
+                  : `You're signed in as ${user.email}, but haven't joined a family yet.`}
+              </p>
               <p className="mt-1 text-sm text-ink-2">Open the invite link a relative sent you, or paste it here:</p>
               <JoinLinkForm />
               <form action="/auth/signout" method="post" className="mt-4">
@@ -49,11 +54,20 @@ export default async function HomePage() {
               </form>
             </div>
           ) : (
-            <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Link href="/login" className="btn-primary px-6 py-3 text-base">
-                Sign in
-              </Link>
-              <p className="text-sm text-ink-3">New here? Ask a relative for the family invite link.</p>
+            <div className="mt-9 max-w-md">
+              <p className="font-medium">Have a link from a relative? Tap it, or paste it here:</p>
+              <JoinLinkForm />
+              <p className="mt-3 text-sm text-ink-3">
+                New here? Ask a relative for the family invite link.
+                {EMAIL_SIGN_IN && (
+                  <>
+                    {" "}
+                    <Link href="/login" className="underline underline-offset-2 hover:text-ink">
+                      Sign in with email
+                    </Link>
+                  </>
+                )}
+              </p>
             </div>
           )}
 

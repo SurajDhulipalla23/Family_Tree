@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { treeTitle } from "@/lib/family";
 import { useFamily } from "./FamilyProvider";
 import { Modal } from "./Modal";
 
@@ -42,7 +43,7 @@ export function InviteDialog({ onClose }: { onClose: () => void }) {
         {typeof navigator !== "undefined" && "share" in navigator && (
           <button
             className="btn-ghost"
-            onClick={() => navigator.share({ title: `${family.name} tree`, text: message }).catch(() => {})}
+            onClick={() => navigator.share({ title: treeTitle(family.name), text: message }).catch(() => {})}
           >
             Share…
           </button>

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { joinFamily } from "@/app/actions/access";
 import { FrontDoor, SetupNotice } from "@/components/FrontDoor";
 import { SubmitButton } from "@/components/SubmitButton";
+import { namedAsTree } from "@/lib/family";
 import { EMAIL_SIGN_IN } from "@/lib/linkAccounts";
 import { hasServiceKey } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -56,7 +57,7 @@ export default async function JoinPage({ params }: PageProps<"/join/[code]">) {
     // apps fetch for a shared link don't create accounts.
     return (
       <FrontDoor>
-        <p className="eyebrow text-accent">You&apos;re invited to the family tree of</p>
+        <p className="eyebrow text-accent">{namedAsTree(familyName) ? "You're invited to" : "You're invited to the family tree of"}</p>
         <h1 className="mt-3 text-4xl leading-[1.08] font-semibold tracking-[-0.03em] sm:text-5xl">{familyName}</h1>
         <p className="mt-5 text-lg leading-relaxed text-ink-2">
           Add a quick card about yourself (what you&apos;re up to and where you live), connect yourself to your relatives, and see where

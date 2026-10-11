@@ -191,6 +191,16 @@ export function initials(name: string) {
   return (first + last).toUpperCase();
 }
 
+/** True when the family's name already says "tree", e.g. "Our Family Tree". */
+export function namedAsTree(familyName: string) {
+  return /\btree$/i.test(familyName.trim());
+}
+
+/** "The Bennett Family tree", but "Our Family Tree" stays as it is. */
+export function treeTitle(familyName: string) {
+  return namedAsTree(familyName) ? familyName.trim() : `${familyName.trim()} tree`;
+}
+
 export function canEdit(person: Person, userId: string) {
   return person.owner_id === null || person.owner_id === userId;
 }

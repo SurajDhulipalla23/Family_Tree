@@ -78,7 +78,7 @@ To try email sign-in locally, start it with `NEXT_PUBLIC_EMAIL_SIGN_IN=true npm 
 1. **Database.** In the Supabase dashboard → SQL Editor, run the two files in `supabase/migrations/` in order: first `20260930000000_family_tree.sql`, then `20261010000000_personal_links.sql`. (If this project ran the previous version of the app, run `supabase/remove_old_version.sql` before them. It deletes the old tables.)
 2. **Name your family and get the invite code:**
    ```sql
-   update family set name = 'The Rao Family';
+   update family set name = 'The Bennett Family';
    select join_code from family;
    ```
 3. **Keys.** From Project Settings → API you need three values:

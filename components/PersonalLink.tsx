@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { namedAsTree, treeTitle } from "@/lib/family";
 import type { Person } from "@/lib/types";
 import { useFamily } from "./FamilyProvider";
 import { Modal } from "./Modal";
@@ -48,7 +49,7 @@ export function PersonalLinkBox({ person, self }: { person: Person; self: boolea
   const field = useRef<HTMLInputElement>(null);
   const first = person.full_name.split(/\s+/)[0];
   const message = self
-    ? `My personal link to the ${family.name} tree: ${url}`
+    ? `My personal link to ${namedAsTree(family.name) ? "" : "the "}${treeTitle(family.name)}: ${url}`
     : `Hi ${first}! Here's your own link to our family tree. Tap it to see your card and the rest of the family: ${url}`;
 
   if (error) return <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>;
@@ -83,7 +84,7 @@ export function PersonalLinkBox({ person, self }: { person: Person; self: boolea
       {url && typeof navigator !== "undefined" && "share" in navigator && (
         <button
           className="btn-ghost mt-3"
-          onClick={() => navigator.share({ title: `${family.name} tree`, text: message }).catch(() => {})}
+          onClick={() => navigator.share({ title: treeTitle(family.name), text: message }).catch(() => {})}
         >
           {self ? "Send it to myself…" : `Send to ${first}…`}
         </button>

@@ -1,12 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { daysInMonth, MONTHS } from "@/lib/family";
 import { uploadPhoto } from "@/lib/photo";
+import type { Crop } from "@/lib/photoCrop";
 import type { PersonInput } from "@/lib/types";
 import { Avatar } from "./Avatar";
 import { useFamily } from "./FamilyProvider";
 import { LocationInput } from "./LocationInput";
+import { PhotoCropper } from "./PhotoCropper";
 
 const EMPTY: PersonInput = {
   full_name: "",
@@ -50,11 +52,27 @@ export function PersonForm({
 }) {
   const { supabase, userId } = useFamily();
   const [values, setValues] = useState<PersonInput>({ ...EMPTY, ...initial });
-  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  // A newly framed photo, waiting to be uploaded when the form is saved.
+  const [photoFile, setPhotoFile] = useState<Blob | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(initial?.photo_url ?? null);
+  // The picture just chosen from the device, kept so its framing can be adjusted again.
+  const [picked, setPicked] = useState<{ url: string; crop: Crop | null } | null>(null);
+  const [framing, setFraming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // Local picture addresses hold memory until released.
+  const urls = useRef(new Set<string>());
+  const localUrl = (blob: Blob) => {
+    const url = URL.createObjectURL(blob);
+    urls.current.add(url);
+    return url;
+  };
+  useEffect(() => {
+    const all = urls.current;
+    return () => all.forEach((u) => URL.revokeObjectURL(u));
+  }, []);
 
   const set = <K extends keyof PersonInput>(key: K, v: PersonInput[K]) =>
     setValues((prev) => ({ ...prev, [key]: v }));
@@ -131,6 +149,11 @@ export function PersonForm({
           <button type="button" className="btn-ghost" onClick={() => fileRef.current?.click()}>
             {photoPreview ? "Change photo" : "Add a photo"}
           </button>
+          {photoFile && picked && (
+            <button type="button" className="btn-ghost" onClick={() => setFraming(true)}>
+              Adjust
+            </button>
+          )}
           {photoPreview && (
             <button
               type="button"
@@ -138,6 +161,7 @@ export function PersonForm({
               onClick={() => {
                 setPhotoFile(null);
                 setPhotoPreview(null);
+                setPicked(null);
                 set("photo_url", null);
               }}
             >
@@ -151,14 +175,32 @@ export function PersonForm({
             className="hidden"
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (!f) return;
-              setPhotoFile(f);
-              setPhotoPreview(URL.createObjectURL(f));
               e.target.value = "";
+              if (!f) return;
+              if (!f.type.startsWith("image/")) {
+                setError("Please choose an image file.");
+                return;
+              }
+              // Nothing changes until the photo has been framed and "Use photo" pressed.
+              setPicked({ url: localUrl(f), crop: null });
+              setFraming(true);
             }}
           />
         </div>
       </div>
+      {framing && picked && (
+        <PhotoCropper
+          src={picked.url}
+          initialCrop={picked.crop}
+          onCancel={() => setFraming(false)}
+          onDone={(photo, crop) => {
+            setPhotoFile(photo);
+            setPhotoPreview(localUrl(photo));
+            setPicked({ url: picked.url, crop });
+            setFraming(false);
+          }}
+        />
+      )}
 
       <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
         <div>

@@ -36,7 +36,7 @@ export function Modal({
       <div className="flex max-h-[85vh] flex-col">
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="font-display text-lg">{title}</h2>
-          <button onClick={onClose} className="rounded-full p-1.5 text-ink-3 hover:bg-surface-2 hover:text-ink" aria-label="Close">
+          <button type="button" onClick={onClose} className="rounded-full p-1.5 text-ink-3 hover:bg-surface-2 hover:text-ink" aria-label="Close">
             <CloseIcon />
           </button>
         </div>

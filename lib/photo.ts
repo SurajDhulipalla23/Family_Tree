@@ -1,41 +1,34 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cropRect, type Crop } from "./photoCrop";
 
 const MAX_SIZE = 512;
 
-// Square-crops and shrinks the photo in the browser so uploads stay small (~50 KB).
-async function toSquareJpeg(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const side = Math.min(bitmap.width, bitmap.height);
-  const size = Math.min(side, MAX_SIZE);
+/**
+ * Cuts the framed square out of the picture and shrinks it in the browser, so uploads
+ * stay small (~50 KB). It is drawn from the same <img> the person framed, so phone
+ * photos keep the orientation they were shown in.
+ */
+export function cropToJpeg(image: HTMLImageElement, crop: Crop): Promise<Blob> {
+  const { sx, sy, side } = cropRect(crop, image.naturalWidth, image.naturalHeight);
+  const size = Math.max(1, Math.min(MAX_SIZE, Math.round(side)));
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Could not process the photo");
-  ctx.drawImage(
-    bitmap,
-    (bitmap.width - side) / 2,
-    (bitmap.height - side) / 2,
-    side,
-    side,
-    0,
-    0,
-    size,
-    size,
-  );
-  bitmap.close();
+  if (!ctx) return Promise.reject(new Error("Could not process the photo"));
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(image, sx, sy, side, side, 0, 0, size, size);
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not process the photo"))), "image/jpeg", 0.85),
   );
 }
 
-export async function uploadPhoto(supabase: SupabaseClient, userId: string, file: File) {
-  if (!file.type.startsWith("image/")) throw new Error("Please choose an image file");
-  const blob = await toSquareJpeg(file);
+/** Uploads a photo already framed by cropToJpeg and returns its public address. */
+export async function uploadPhoto(supabase: SupabaseClient, userId: string, photo: Blob) {
   const path = `${userId}/${crypto.randomUUID()}.jpg`;
   const { error } = await supabase.storage
     .from("avatars")
-    .upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+    .upload(path, photo, { contentType: "image/jpeg", cacheControl: "31536000" });
   if (error) throw new Error(error.message);
   return supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
 }

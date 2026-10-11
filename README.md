@@ -127,7 +127,7 @@ Off by default. Turn it on if some relatives want their card locked to their own
 
 - Locations are rounded to about 1 km, and the place search only suggests cities, towns, regions, and countries, so nobody's home address ends up on the map. Place search uses [Photon](https://photon.komoot.io) (OpenStreetMap data).
 - Map tiles come from openstreetmap.org, whose [tile policy](https://operations.osmfoundation.org/policies/tiles/) is fine for a family-sized app. For heavy traffic, switch `TILES` in `app/(family)/map/MapView.tsx` to a provider such as MapTiler or Stadia.
-- Photos are cropped to a square and shrunk to 512px in the browser before upload. They are stored at long random addresses that can't be guessed or listed, but aren't behind a login: anyone handed a photo's exact address can open it.
+- Profile photos are framed by the person (drag to move, pinch or slide to zoom), then cut to that square and shrunk to 512px in the browser before upload. They are stored at long random addresses that can't be guessed or listed, but aren't behind a login: anyone handed a photo's exact address can open it.
 - People who join by link get an account with a placeholder address ending in `@family-tree.invalid`, which can never receive mail. You'll see these under Authentication → Users.
 - Removing a member from the Manage page takes away their access but leaves their (now useless) account under Authentication → Users. Delete it there if you want it gone.
 

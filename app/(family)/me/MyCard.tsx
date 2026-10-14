@@ -133,7 +133,8 @@ function CreateMine() {
     const { error } = await supabase.from("people").insert({ ...values, owner_id: userId, created_by: userId });
     if (error) throw new Error(friendlyError(error.message));
     await refresh();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    // The page scrolls inside <main>, not the window. Back to the top, where the next step is.
+    requestAnimationFrame(() => document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" }));
   }
 
   return (
@@ -268,7 +269,7 @@ function ConnectPanel({ me }: { me: Person }) {
           <h1 className="font-display text-2xl">{connections === 0 ? "Last step: find your place" : "Add a connection"}</h1>
           <p className="text-sm text-ink-2">
             {connections === 0
-              ? "Connect yourself to someone already in the tree."
+              ? "Pick a close relative below and say how you're related, so you show up in the right spot."
               : `You're connected to ${connections} ${connections === 1 ? "person" : "people"} directly.`}{" "}
             <Link href={`/tree?focus=${me.id}`} className="underline underline-offset-2">
               See yourself in the tree

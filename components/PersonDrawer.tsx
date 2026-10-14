@@ -12,9 +12,9 @@ import { useFamily } from "./FamilyProvider";
 import { CakeIcon, CloseIcon, GlobeIcon, LinkIcon, PinIcon, PlusIcon, RelationIcon, TreeIcon } from "./Icons";
 import { PersonalLinkDialog } from "./PersonalLink";
 import { RelationDialog } from "./RelationDialog";
-import { AddRelativeDialog, EditPersonDialog } from "./RelativeDialogs";
+import { AddRelativeDialog, ConnectMeDialog, EditPersonDialog } from "./RelativeDialogs";
 
-type Dialog = { kind: "edit" } | { kind: "add"; relation: RelationChoice } | { kind: "relation" } | { kind: "link" } | null;
+type Dialog = { kind: "edit" } | { kind: "add"; relation: RelationChoice } | { kind: "relation" } | { kind: "link" } | { kind: "connect" } | null;
 
 export function PersonDrawer() {
   const { selectedId, select, graph } = useFamily();
@@ -193,6 +193,18 @@ function DrawerBody({ person }: { person: Person }) {
             </p>
           )}
 
+          {me && !isMe && !toMe && (
+            <div className="mt-5 rounded-xl border border-accent bg-accent-soft p-4">
+              <p className="text-sm text-ink-2">
+                You and {person.nickname || person.full_name.split(" ")[0]} aren&apos;t connected in the tree yet. If they&apos;re your parent,
+                partner, sibling, or child, link your cards.
+              </p>
+              <button className="btn-primary mt-3" onClick={() => setDialog({ kind: "connect" })}>
+                <RelationIcon className="h-4 w-4" /> Connect us
+              </button>
+            </div>
+          )}
+
           <div className="mt-5 flex flex-wrap gap-2">
             {editable && (
               <button className="btn-primary" onClick={() => setDialog({ kind: "edit" })}>
@@ -269,6 +281,7 @@ function DrawerBody({ person }: { person: Person }) {
 
       {dialog?.kind === "edit" && <EditPersonDialog person={person} onClose={() => setDialog(null)} />}
       {dialog?.kind === "add" && <AddRelativeDialog target={person} relation={dialog.relation} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "connect" && me && <ConnectMeDialog me={me} target={person} onClose={() => setDialog(null)} />}
       {dialog?.kind === "link" && <PersonalLinkDialog person={person} self={isMe} onClose={() => setDialog(null)} />}
       {dialog?.kind === "relation" && (
         <RelationDialog initialA={person.id} initialB={me && !isMe ? me.id : null} onClose={() => setDialog(null)} />

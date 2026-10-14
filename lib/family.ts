@@ -108,15 +108,23 @@ export async function linkPeople(
       rows.push({ kind: "partner", person_a: subjectId, person_b: targetId });
       break;
     case "sibling": {
-      const parents = graph.parentsOf(targetId);
-      if (parents.length === 0) {
+      const theirs = graph.parentsOf(targetId);
+      const mine = graph.parentsOf(subjectId);
+      if (theirs.length === 0 && mine.length === 0) {
         const name = graph.byId.get(targetId)?.full_name ?? "them";
         throw new Error(
           `Siblings are connected through shared parents. Add a parent for ${name} first, then add the sibling as that parent's child.`,
         );
       }
-      for (const p of parents) {
-        if (p !== subjectId) rows.push({ kind: "parent", person_a: p, person_b: subjectId });
+      if (theirs.length > 0) {
+        for (const p of theirs) {
+          if (p !== subjectId) rows.push({ kind: "parent", person_a: p, person_b: subjectId });
+        }
+      } else {
+        // The other way round: they have no parents in the tree yet, so they get this person's.
+        for (const p of mine) {
+          if (p !== targetId) rows.push({ kind: "parent", person_a: p, person_b: targetId });
+        }
       }
       break;
     }

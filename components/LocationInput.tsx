@@ -23,7 +23,7 @@ export function LocationInput({
   const [results, setResults] = useState<Place[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "error" | "none">("idle");
   const listId = useId();
   const typed = useRef(false);
 
@@ -39,11 +39,11 @@ export function LocationInput({
         setResults(places);
         setActive(0);
         setOpen(true);
-        setStatus("idle");
+        setStatus(places.length === 0 ? "none" : "idle");
       } catch (e) {
         if ((e as Error).name !== "AbortError") setStatus("error");
       }
-    }, 300);
+    }, 350);
     return () => {
       clearTimeout(t);
       controller.abort();
@@ -77,6 +77,7 @@ export function LocationInput({
             typed.current = true;
             setText(e.target.value);
             if (e.target.value.trim().length < 2) setResults([]);
+            if (status === "none") setStatus("idle");
             onChange({ location_name: e.target.value.trim() || null, lat: null, lng: null });
           }}
           onFocus={() => results.length > 0 && setOpen(true)}
@@ -119,6 +120,9 @@ export function LocationInput({
               {p.label}
             </li>
           ))}
+          <li aria-hidden className="border-t border-line px-3 pt-2 pb-1 text-[11px] text-ink-3">
+            Place names from GeoNames, via Open-Meteo
+          </li>
         </ul>
       )}
       <p className="mt-1 text-xs text-ink-3">
@@ -126,8 +130,10 @@ export function LocationInput({
           ? "Searching…"
           : status === "error"
             ? "Place search is unavailable right now. You can still type the name."
-            : unplaced
-              ? "Pick a place from the list so it shows up on the map."
+            : status === "none" && unplaced
+              ? "No place found by that name. Check the spelling, or try the nearest city."
+              : unplaced
+                ? "Pick a place from the list so it shows up on the map."
               : "A city is plenty. Only the rough area is saved."}
       </p>
     </div>

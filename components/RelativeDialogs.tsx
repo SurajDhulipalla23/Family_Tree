@@ -148,6 +148,102 @@ export function AddRelativeDialog({
   );
 }
 
+// What the other person is to me, and the matching "I am their ..." the linking code expects.
+const THEY_ARE_MY: { label: string; iAmTheir: RelationChoice }[] = [
+  { label: "parent", iAmTheir: "child" },
+  { label: "partner", iAmTheir: "partner" },
+  { label: "sibling", iAmTheir: "sibling" },
+  { label: "child", iAmTheir: "parent" },
+];
+
+/** Connects the viewer's own card to someone already in the tree: "Asha is my parent". */
+export function ConnectMeDialog({ me, target, onClose }: { me: Person; target: Person; onClose: () => void }) {
+  const { supabase, graph, refresh } = useFamily();
+  const partners = graph.partnersOf(target.id).map((id) => graph.byId.get(id)!).filter((p) => p && p.id !== me.id);
+  const [choice, setChoice] = useState<RelationChoice | null>(null);
+  const [otherParent, setOtherParent] = useState<string>(partners.length === 1 ? partners[0].id : "");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const name = firstName(target);
+  const noParents = graph.parentsOf(target.id).length === 0 && graph.parentsOf(me.id).length === 0;
+
+  async function connect() {
+    if (!choice) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await linkPeople(supabase, graph, me.id, choice, target.id, choice === "child" ? otherParent || null : null);
+      await refresh();
+      onClose();
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal title={`How are you related to ${name}?`} onClose={onClose}>
+      <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={`${name} is my`}>
+        {THEY_ARE_MY.map(({ label, iAmTheir }) => (
+          <button
+            key={label}
+            type="button"
+            role="radio"
+            aria-checked={choice === iAmTheir}
+            onClick={() => {
+              setChoice(iAmTheir);
+              setError(null);
+            }}
+            className={`rounded-xl border px-4 py-3 text-left transition-colors ${
+              choice === iAmTheir ? "border-accent bg-accent-soft font-semibold text-accent" : "border-line bg-surface hover:bg-surface-2"
+            }`}
+          >
+            {name} is my {label}
+          </button>
+        ))}
+      </div>
+
+      {choice === "child" && partners.length > 0 && (
+        <div className="mt-4">
+          <label className="label" htmlFor="connect-other-parent">
+            My other parent
+          </label>
+          <select id="connect-other-parent" className="field" value={otherParent} onChange={(e) => setOtherParent(e.target.value)}>
+            {partners.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.full_name}
+              </option>
+            ))}
+            <option value="">Someone else, or not in the tree</option>
+          </select>
+        </div>
+      )}
+
+      {choice === "sibling" && noParents ? (
+        <p className="mt-4 rounded-xl bg-surface-2 px-3 py-2 text-sm text-ink-2">
+          Brothers and sisters are linked through their parents, and neither of you has a parent in the tree yet. Add a parent to your card
+          first (they don&apos;t need to be on the app), then come back and connect.
+        </p>
+      ) : (
+        <p className="mt-4 text-sm text-ink-3">
+          Something else, like a cousin, aunt, or grandparent? Connect to your own parent, partner, sibling, or child instead. The tree works
+          out everyone else from there.
+        </p>
+      )}
+
+      {error && <p className="mt-3 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
+      <div className="mt-5 flex justify-end gap-2">
+        <button type="button" className="btn-ghost" onClick={onClose}>
+          Cancel
+        </button>
+        <button type="button" className="btn-primary" disabled={!choice || busy || (choice === "sibling" && noParents)} onClick={connect}>
+          {busy ? "Connecting…" : "Connect us"}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
 export function EditPersonDialog({ person, onClose }: { person: Person; onClose: () => void }) {
   const { supabase, refresh, userId } = useFamily();
   const isSelf = person.owner_id === userId;

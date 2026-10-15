@@ -2,6 +2,10 @@
 
 A family tree that everyone fills in together. Share one invite link in the family group chat; each relative taps it to join (no email, no password), adds a quick card about themselves (photo, what they do, where they live, a few words), and connects themselves to the family.
 
+![A one-minute demo: the whole family tree, the map, how two people are related and upcoming birthdays, then joining from an invite link, adding a card and connecting to a parent](docs/demo.gif)
+
+*The demo uses a made-up family. [Watch it as a video](docs/demo.mp4) for full quality.*
+
 There are three views:
 
 - **Tree**: generations laid out top to bottom, couples side by side, children under their parents.
